@@ -38,6 +38,7 @@ const I18N = {
     tab_dream_collab: "聯名與角色",
     tab_special: "禮盒・限定・Dandy",
     searchPlaceholder: "搜尋編號 (No. 1 / F1 / LV-N01)、車名（英／日文）、品牌或建築...",
+    filterBtn: "篩選",
     allSubSeries: "所有子系列",
     allDecades: "所有年代",
     allBrands: "所有品牌",
@@ -115,6 +116,7 @@ const I18N = {
     tab_dream_collab: "Dream & Collab",
     tab_special: "Special & Vintage",
     searchPlaceholder: "Search number (No. 1 / F1 / LV-N01), model name, brand, or building...",
+    filterBtn: "Filters",
     allSubSeries: "All Sub-series",
     allDecades: "All Decades",
     allBrands: "All Brands",
@@ -214,8 +216,18 @@ const ACTION_EN = {
   "可動機關": "Movable Parts",
 };
 
+function detectDefaultLang() {
+  const saved = localStorage.getItem(LANG_KEY);
+  if (saved === "zh" || saved === "en") return saved;
+  const langs =
+    Array.isArray(navigator.languages) && navigator.languages.length
+      ? navigator.languages
+      : [navigator.language || "en"];
+  return langs.some((l) => /^zh\b/i.test(l)) ? "zh" : "en";
+}
+
 const state = {
-  lang: localStorage.getItem(LANG_KEY) === "en" ? "en" : "zh",
+  lang: detectDefaultLang(),
   theme: localStorage.getItem(THEME_KEY) === "dark" ? "dark" : "light",
   allItems: [],
   filteredItems: [],
@@ -521,8 +533,24 @@ function applyFilters() {
 
   document.getElementById("btnResetFilters").hidden = !isFiltered;
   document.getElementById("resultsSummary").textContent = t("resultsFmt")(list.length, state.allItems.length);
+  updateMobileFilterBadge();
 
   renderCurrentView();
+}
+
+function updateMobileFilterBadge() {
+  const badge = document.getElementById("activeFilterBadge");
+  if (!badge) return;
+  let active = 0;
+  if (state.subSeries !== "all") active++;
+  if (state.decade !== "all") active++;
+  if (state.brand !== "all") active++;
+  if (state.tag !== "all") active++;
+  if (state.status !== "all") active++;
+  if (state.sort !== "number") active++;
+  if (state.viewMode !== "grid") active++;
+  badge.hidden = active === 0;
+  badge.textContent = String(active);
 }
 
 function renderCurrentView() {
@@ -1038,6 +1066,16 @@ function refreshCardState(id, animatedAction = null) {
 
 // ---------------- Event Bindings ----------------
 function bindEvents() {
+  // Mobile collapsible filter drawer toggle
+  const mobileFilterBtn = document.getElementById("mobileFilterToggle");
+  const filterControls = document.getElementById("filterControls");
+  if (mobileFilterBtn && filterControls) {
+    mobileFilterBtn.addEventListener("click", () => {
+      const open = filterControls.classList.toggle("is-open");
+      mobileFilterBtn.setAttribute("aria-expanded", String(open));
+    });
+  }
+
   // Theme switcher (Sun / Moon icon)
   document.getElementById("themeToggle").addEventListener("click", () => {
     state.theme = state.theme === "dark" ? "light" : "dark";
@@ -1140,12 +1178,14 @@ function bindEvents() {
     state.viewMode = "grid";
     document.getElementById("viewGrid").classList.add("active");
     document.getElementById("viewLineage").classList.remove("active");
+    updateMobileFilterBadge();
     renderCurrentView();
   });
   document.getElementById("viewLineage").addEventListener("click", () => {
     state.viewMode = "lineage";
     document.getElementById("viewLineage").classList.add("active");
     document.getElementById("viewGrid").classList.remove("active");
+    updateMobileFilterBadge();
     renderCurrentView();
   });
 

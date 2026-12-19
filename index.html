@@ -105,20 +105,30 @@
   <!-- Sticky Filter Bar -->
   <section class="filter-bar">
     <div class="filter-inner">
-      <div class="search-box">
-        <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <circle cx="11" cy="11" r="8"></circle>
-          <path d="m21 21-4.3-4.3"></path>
-        </svg>
-        <input
-          type="search"
-          id="searchInput"
-          placeholder="搜尋編號 (No. 1 / F1 / LV-N01)、車名（英／日文）、品牌或建築..."
-          autocomplete="off"
-        />
+      <div class="search-row">
+        <div class="search-box">
+          <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8"></circle>
+            <path d="m21 21-4.3-4.3"></path>
+          </svg>
+          <input
+            type="search"
+            id="searchInput"
+            placeholder="搜尋編號 (No. 1 / F1 / LV-N01)、車名（英／日文）、品牌或建築..."
+            autocomplete="off"
+          />
+        </div>
+
+        <button class="mobile-filter-toggle" id="mobileFilterToggle" type="button" aria-expanded="false" aria-controls="filterControls">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon>
+          </svg>
+          <span data-i18n="filterBtn">篩選</span>
+          <span class="filter-badge" id="activeFilterBadge" hidden>0</span>
+        </button>
       </div>
 
-      <div class="filter-controls">
+      <div class="filter-controls" id="filterControls">
         <select id="subSeriesFilter" aria-label="Sub-series">
           <option value="all">所有子系列</option>
         </select>
