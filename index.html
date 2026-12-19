@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TOMICA 全圖鑑 1970–2026｜Complete Catalog</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700;900&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Top Header -->
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-badge">TOMICA</div>
+        <div class="brand-text">
+          <h1><span data-i18n="siteTitle">全圖鑑</span> <span class="brand-years">1970–2026</span></h1>
+          <p data-i18n="siteSubtitle">歷代黑盒・藍盒・紅白盒・長車・建築場景・Premium・TLV・聯名・限定全收錄</p>
+        </div>
+      </div>
+
+      <div class="header-right">
+        <div class="header-stats">
+          <div class="stat-pill owned-pill" id="statOwnedPill">
+            <span class="stat-label" data-i18n="ownedLabel">已收藏</span>
+            <strong id="ownedCount">0</strong>
+            <span class="stat-sub">/ <span id="totalCount">0</span></span>
+            <div class="progress-track">
+              <div class="progress-fill" id="ownedProgress" style="width: 0%"></div>
+            </div>
+          </div>
+          <div class="stat-pill wish-pill" id="statWishPill">
+            <span class="stat-label" data-i18n="wishLabel">願望清單</span>
+            <strong id="wishCount">0</strong>
+          </div>
+        </div>
+
+        <div class="lang-switch" role="group" aria-label="Language">
+          <button class="lang-btn active" data-lang="zh">中文</button>
+          <button class="lang-btn" data-lang="en">EN</button>
+        </div>
+
+        <button class="theme-btn" id="themeToggle" aria-label="Toggle light/dark mode" title="Light / Dark">
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2"></path>
+            <path d="M12 20v2"></path>
+            <path d="m4.93 4.93 1.41 1.41"></path>
+            <path d="m17.66 17.66 1.41 1.41"></path>
+            <path d="M2 12h2"></path>
+            <path d="M20 12h2"></path>
+            <path d="m6.34 17.66-1.41 1.41"></path>
+            <path d="m19.07 4.93-1.41 1.41"></path>
+          </svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+          </svg>
+        </button>
+
+        <a class="icon-link-btn" href="https://github.com/sces5504" target="_blank" rel="noopener noreferrer" aria-label="GitHub Profile (sces5504)" title="GitHub @sces5504">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.7-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.71 1.26 3.37.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.09-.12-.29-.52-1.47.11-3.06 0 0 .97-.31 3.18 1.18a11.1 11.1 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.77.11 3.06.74.8 1.19 1.83 1.19 3.09 0 4.42-2.69 5.39-5.26 5.68.41.36.78 1.06.78 2.14 0 1.55-.01 2.8-.01 3.18 0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/>
+          </svg>
+        </a>
+      </div>
+    </div>
+
+    <!-- Series Era Tabs -->
+    <nav class="series-tabs" id="seriesTabs" aria-label="Series">
+      <button class="tab-btn active" data-series="all">
+        <span class="dot dot-all"></span><span data-i18n="tab_all">全部圖鑑</span> <span class="tab-count" data-count="all">0</span>
+      </button>
+      <button class="tab-btn" data-series="black_box">
+        <span class="dot dot-black"></span><span data-i18n="tab_black_box">黑盒經典</span> <small>1970–1984</small> <span class="tab-count" data-count="black_box">0</span>
+      </button>
+      <button class="tab-btn" data-series="blue_box">
+        <span class="dot dot-blue"></span><span data-i18n="tab_blue_box">藍盒外國車</span> <small>F1–F70</small> <span class="tab-count" data-count="blue_box">0</span>
+      </button>
+      <button class="tab-btn" data-series="red_white_box">
+        <span class="dot dot-red"></span><span data-i18n="tab_red_white_box">紅白盒標準</span> <small>No.1–120</small> <span class="tab-count" data-count="red_white_box">0</span>
+      </button>
+      <button class="tab-btn" data-series="long_tomica">
+        <span class="dot dot-long"></span><span data-i18n="tab_long_tomica">長車系列</span> <small>L / 121–150</small> <span class="tab-count" data-count="long_tomica">0</span>
+      </button>
+      <button class="tab-btn" data-series="building">
+        <span class="dot dot-town"></span><span data-i18n="tab_building">建築與場景</span> <small>Town / Plarail</small> <span class="tab-count" data-count="building">0</span>
+      </button>
+      <button class="tab-btn" data-series="premium">
+        <span class="dot dot-premium"></span><span data-i18n="tab_premium">Premium 高階</span> <small>Unlimited / RS</small> <span class="tab-count" data-count="premium">0</span>
+      </button>
+      <button class="tab-btn" data-series="tlv">
+        <span class="dot dot-tlv"></span><span data-i18n="tab_tlv">Limited / TLV</span> <small>1/64</small> <span class="tab-count" data-count="tlv">0</span>
+      </button>
+      <button class="tab-btn" data-series="dream_collab">
+        <span class="dot dot-dream"></span><span data-i18n="tab_dream_collab">聯名與角色</span> <small>Dream / Disney / Cars</small> <span class="tab-count" data-count="dream_collab">0</span>
+      </button>
+      <button class="tab-btn" data-series="special">
+        <span class="dot dot-special"></span><span data-i18n="tab_special">禮盒・限定・Dandy</span> <small>Expo / Hyper</small> <span class="tab-count" data-count="special">0</span>
+      </button>
+    </nav>
+  </header>
+
+  <!-- Sticky Filter Bar -->
+  <section class="filter-bar">
+    <div class="filter-inner">
+      <div class="search-box">
+        <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="8"></circle>
+          <path d="m21 21-4.3-4.3"></path>
+        </svg>
+        <input
+          type="search"
+          id="searchInput"
+          placeholder="搜尋編號 (No. 1 / F1 / LV-N01)、車名（英／日文）、品牌或建築..."
+          autocomplete="off"
+        />
+      </div>
+
+      <div class="filter-controls">
+        <select id="subSeriesFilter" aria-label="Sub-series">
+          <option value="all">所有子系列</option>
+        </select>
+
+        <select id="decadeFilter" aria-label="Decade">
+          <option value="all" data-i18n="allDecades">所有年代</option>
+          <option value="1970">1970s</option>
+          <option value="1980">1980s</option>
+          <option value="1990">1990s</option>
+          <option value="2000">2000s</option>
+          <option value="2010">2010s</option>
+          <option value="2020">2020s</option>
+        </select>
+
+        <select id="brandFilter" aria-label="Brand">
+          <option value="all">所有品牌</option>
+        </select>
+
+        <select id="tagFilter" aria-label="Type">
+          <option value="all">所有類型</option>
+        </select>
+
+        <select id="statusFilter" aria-label="Status">
+          <option value="all" data-i18n="statusAll">全部狀態</option>
+          <option value="owned" data-i18n="statusOwned">✓ 已收藏</option>
+          <option value="wishlist" data-i18n="statusWish">★ 願望清單</option>
+          <option value="unowned" data-i18n="statusUnowned">⬜ 尚未收藏</option>
+        </select>
+
+        <select id="sortSelect" aria-label="Sort">
+          <option value="number" data-i18n="sortNumber">編號順序 (No.1→150)</option>
+          <option value="year_asc" data-i18n="sortYearAsc">發售年份 (舊→新)</option>
+          <option value="year_desc" data-i18n="sortYearDesc">發售年份 (新→舊)</option>
+          <option value="name" data-i18n="sortName">名稱 (A–Z)</option>
+        </select>
+
+        <div class="view-toggle" role="group" aria-label="View Mode">
+          <button class="view-btn active" id="viewGrid" data-i18n="viewGrid">卡片</button>
+          <button class="view-btn" id="viewLineage" data-i18n="viewLineage">歷代編號表</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="results-meta">
+      <span id="resultsSummary">載入圖鑑資料中...</span>
+      <button class="btn-link" id="btnResetFilters" hidden data-i18n="resetFilters">重設所有篩選</button>
+    </div>
+  </section>
+
+  <!-- Main Content -->
+  <main class="main-content">
+    <div id="catalogGrid" class="catalog-grid"></div>
+    <div id="lineageView" class="lineage-view" hidden></div>
+
+    <div id="emptyState" class="empty-state" hidden>
+      <div class="empty-icon">🚗</div>
+      <h3 data-i18n="emptyTitle">找不到符合條件的 Tomica 款式</h3>
+      <p data-i18n="emptySub">試試調整關鍵字或清除篩選條件。</p>
+      <button class="btn btn-primary" id="btnEmptyReset" data-i18n="showAll">顯示全部圖鑑</button>
+    </div>
+
+    <div id="loadMoreSentinel" class="load-more-wrap" hidden>
+      <button class="btn btn-ghost" id="btnLoadMore" data-i18n="loadMore">載入更多款式</button>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <p class="footer-disclaimer" data-i18n="footerDisclaimer">
+        本網站為非營利粉絲整理之非官方圖鑑專案（Tomica Codex），與 TAKARA TOMY / TOMYTEC 無任何官方關聯。所有商標、車款名稱與外部連結圖片之版權均歸原權利人所有。
+      </p>
+      <p class="footer-meta">
+        <span data-i18n="footerSources">資料來源：</span>
+        <a href="https://tomica.fandom.com/" target="_blank" rel="noopener noreferrer">Tomica Wiki (CC BY-SA 3.0)</a>
+        ·
+        <a href="https://minicar.tomytec.co.jp/" target="_blank" rel="noopener noreferrer">TOMYTEC Official</a>
+        ·
+        <a href="https://github.com/sces5504/tomica-codex" target="_blank" rel="noopener noreferrer">GitHub (sces5504/tomica-codex)</a>
+      </p>
+    </div>
+  </footer>
+
+  <!-- Item Detail Modal -->
+  <div class="modal-backdrop" id="detailModal" hidden>
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <button class="modal-close" id="modalClose" aria-label="Close">✕</button>
+
+      <div class="modal-body">
+        <div class="modal-media">
+          <div class="modal-img-frame">
+            <button class="gallery-nav gallery-prev" id="galleryPrev" aria-label="Previous photo" hidden>‹</button>
+            <img id="modalImg" src="" alt="" referrerpolicy="no-referrer" />
+            <div class="modal-img-fallback" id="modalImgFallback" hidden data-i18n="noImage">暫無標準圖片</div>
+            <button class="gallery-nav gallery-next" id="galleryNext" aria-label="Next photo" hidden>›</button>
+            <span class="gallery-counter" id="galleryCounter" hidden>1 / 1</span>
+          </div>
+
+          <div class="modal-gallery" id="modalGallery">
+            <div class="modal-gallery-head" id="modalGalleryHead" hidden>
+              <span data-i18n="galleryHeading">更多實拍與外盒照</span>
+              <span class="gallery-count-pill" id="galleryCountPill"></span>
+            </div>
+            <div class="modal-thumbs" id="modalThumbs"></div>
+          </div>
+        </div>
+
+        <div class="modal-info">
+          <div class="modal-badges" id="modalBadges"></div>
+          <h2 id="modalTitle"></h2>
+          <p class="modal-jp" id="modalJpName"></p>
+
+          <div class="modal-collect-bar">
+            <button class="collect-btn" id="modalToggleOwned">✓ 標記已收藏</button>
+            <button class="wish-btn" id="modalToggleWish">★ 加入願望清單</button>
+          </div>
+
+          <dl class="spec-grid" id="modalSpecs"></dl>
+
+          <div class="modal-desc" id="modalDescWrap" hidden>
+            <h4 data-i18n="descHeading">簡介與特色</h4>
+            <p id="modalDesc"></p>
+          </div>
+
+          <div class="modal-notes">
+            <label for="modalNotesInput" data-i18n="notesLabel">我的收藏筆記（購入價格、盒況、擺放位置等）</label>
+            <textarea id="modalNotesInput" rows="2" placeholder="例如：2024 年東京購入、盒況九成新..."></textarea>
+          </div>
+
+          <div class="modal-links" id="modalLinks"></div>
+        </div>
+      </div>
+
+      <!-- Same-Number Lineage Strip -->
+      <div class="modal-lineage" id="modalLineage" hidden>
+        <h4 id="modalLineageTitle">同編號歷代演變</h4>
+        <div class="lineage-strip" id="modalLineageStrip"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" hidden></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
