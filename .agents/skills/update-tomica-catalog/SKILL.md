@@ -25,10 +25,11 @@ Run `git status` and `git pull --ff-only origin main` to start from a clean `mai
 ### 2. Sync new releases
 Choose the branch that fits the user's request:
 
-- **Full incremental sync (default)** — Run the three pipeline scripts in order (requires network access, so use `BypassSandbox: true` for these fetch commands):
-  1. `python3 scripts/fetch_tomica_data.py` — incrementally fetches only new pages across all 23 Tomica Wiki categories (skips already-cached `pageid`s).
-  2. `python3 scripts/upgrade_studio_images.py` — pulls latest official white-background studio photos from `minicar.tomytec.co.jp` (TLV, TLV-NEO, Tomicarama Vintage, Tomica Ebbro) and swaps Wiki `*box.jpg` thumbnails to clean car photos.
-  3. `python3 scripts/fill_missing_images.py` — fills any remaining missing images from Wiki page attachments or file search.
+- **Full incremental sync (default)** — Run the four pipeline scripts in order (requires network access, so use `BypassSandbox: true` for these fetch commands):
+  1. `python3 scripts/fetch_tomica_data.py` — incrementally fetches only new pages across all 26 Tomica Wiki categories (including `2024–2026_Tomica`) plus uncategorized `No. ` pages and year-table release dates.
+  2. `python3 scripts/sync_takaratomy_official.py` — syncs the live active `No. 1–150` lineup directly from Takara Tomy Japan (`takaratomy.co.jp`), upgrading active models with official white-background studio photos and adding brand-new releases not yet on Wiki.
+  3. `python3 scripts/upgrade_studio_images.py` — pulls latest official white-background studio photos from `minicar.tomytec.co.jp` (TLV, TLV-NEO, Tomicarama Vintage, Tomica Ebbro) and swaps Wiki `*box.jpg` thumbnails to clean car photos.
+  4. `python3 scripts/fill_missing_images.py` — fills any remaining missing images from Wiki page attachments or file search.
 
 - **Manual single-model addition** — If the user names specific newly announced models not yet on Tomica Wiki or Tomytec, append entries matching the **Item Schema** below, update `total`, `withImages`, `seriesCounts`, and `generatedAt`, and save compact JSON (`separators=(",", ":")`).
 

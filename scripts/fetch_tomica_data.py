@@ -112,7 +112,13 @@ CATEGORIES = [
     "Tomica_Expo",
     "Tomica_Dandy",
     "Hyper_Series_Toys",
+    # Recent year categories (catches newly released cars missing series categories)
+    "2024_Tomica",
+    "2025_Tomica",
+    "2026_Tomica",
 ]
+
+YEAR_INDEX_PAGES = ["Tomica_2024", "Tomica_2025", "Tomica_2026"]
 
 
 def api_query(params, retries=3):
@@ -157,6 +163,45 @@ def fetch_category_ids(cat_name):
     return cat_name, ids
 
 
+def fetch_allpages_prefix(prefix="No. "):
+    """Catch uncategorized mainline/long/foreign pages (e.g. brand-new 2025-2026 stubs)."""
+    ids = []
+    apcontinue = None
+    while True:
+        params = {
+            "action": "query",
+            "list": "allpages",
+            "apprefix": prefix,
+            "apnamespace": "0",
+            "apfilterredir": "nonredirects",
+            "aplimit": "500",
+        }
+        if apcontinue:
+            params["apcontinue"] = apcontinue
+        data = api_query(params)
+        for p in data.get("query", {}).get("allpages", []):
+            ids.append(int(p["pageid"]))
+        apcontinue = data.get("continue", {}).get("apcontinue")
+        if not apcontinue:
+            break
+    print(f"  [allpages '{prefix}'] {len(ids)} pages listed", flush=True)
+    return ids
+
+
+def fetch_year_release_dates():
+    """Extract release dates from Tomica_2024/2025/2026 tables for stub pages missing Overview text."""
+    title_to_date = {}
+    for ypage in YEAR_INDEX_PAGES:
+        data = api_query({"action": "parse", "page": ypage, "prop": "wikitext"})
+        wt = data.get("parse", {}).get("wikitext", {}).get("*", "")
+        for m in re.finditer(r"\|\[\[([^|\]]+)(?:\|[^\]]+)?\]\]\s*\n\|\s*([0-9/]+)", wt):
+            t = m.group(1).strip()
+            d = m.group(2).strip()
+            title_to_date[t] = d
+    print(f"  [year tables] {len(title_to_date)} release dates extracted", flush=True)
+    return title_to_date
+
+
 def fetch_batch(batch):
     params = {
         "action": "query",
@@ -190,7 +235,7 @@ def fetch_pages_concurrent(pageids, workers=5):
     return results
 
 
-def parse_item(page, source_cats):
+def parse_item(page, source_cats, year_dates=None):
     title = page.get("title", "").strip()
     if not title:
         return None
@@ -247,6 +292,12 @@ def parse_item(page, source_cats):
             if ym:
                 release_year = int(ym.group(1))
                 break
+
+    if not release_year and year_dates and title in year_dates:
+        release_date = year_dates[title]
+        ym = re.search(r"(19\d{2}|20\d{2})", release_date)
+        if ym:
+            release_year = int(ym.group(1))
 
     m_ret = re.search(
         r"retired\s+(?:in\s+|on\s+)?([A-Z][a-z]+\s+\d{1,2},?\s+\d{4}|[A-Z][a-z]+,?\s+\d{4}|\d{4})",
@@ -316,7 +367,7 @@ def parse_item(page, source_cats):
                 break
 
     # Classify into 9 clean series buckets
-    is_classic = "Classic Tomica" in cat_set
+    is_classic = "Classic Tomica" in cat_set or (1 <= number_sort <= 120 and not ("Tomica Premium" in cat_set or "Tomica Limited" in cat_set))
     is_foreign = "Foreign Tomica" in cat_set or number_str.startswith("No. F")
     is_long = "Long Type Tomica" in cat_set or bool(re.match(r"^L\d+$", number_str)) or (121 <= number_sort <= 150)
     is_premium = bool(cat_set & {"Tomica Premium", "Tomica Premium Unlimited", "Tomica Premium RS"})
@@ -498,6 +549,7 @@ def parse_item(page, source_cats):
 def main():
     # Load existing items to reuse already-fetched core entries when not needing re-fetch
     existing_by_pid = {}
+    non_wiki_items = []
     if os.path.exists(OUT_PATH):
         try:
             with open(OUT_PATH, "r", encoding="utf-8") as f:
@@ -505,7 +557,9 @@ def main():
             for it in old_data.get("items", []):
                 if "pageid" in it:
                     existing_by_pid[int(it["pageid"])] = it
-            print(f"Loaded {len(existing_by_pid)} existing cached items.", flush=True)
+                else:
+                    non_wiki_items.append(it)
+            print(f"Loaded {len(existing_by_pid)} cached Wiki items + {len(non_wiki_items)} official non-Wiki items.", flush=True)
         except Exception as e:
             print(f"Note: could not load existing cache: {e}", flush=True)
 
@@ -519,21 +573,28 @@ def main():
                     page_source_cats[pid] = set()
                 page_source_cats[pid].add(clean_cat)
 
+    # Also catch uncategorized 'No. ' pages (e.g. brand-new 2025-2026 stubs like No. 34 Ferrari F80)
+    for pid in fetch_allpages_prefix("No. "):
+        if pid not in page_source_cats:
+            page_source_cats[pid] = set()
+
+    year_dates = fetch_year_release_dates()
+
     all_ids = sorted(page_source_cats.keys())
     new_ids = [pid for pid in all_ids if pid not in existing_by_pid]
-    print(f"\nTotal unique pages across all {len(CATEGORIES)} categories: {len(all_ids)}", flush=True)
+    print(f"\nTotal unique pages across all {len(CATEGORIES)} categories + 'No. ' scan: {len(all_ids)}", flush=True)
     print(f"Already cached: {len(all_ids) - len(new_ids)} | New pages to fetch: {len(new_ids)}", flush=True)
 
     fetched_pages = fetch_pages_concurrent(new_ids, workers=5) if new_ids else {}
 
-    items = []
+    items = list(non_wiki_items)
     # Keep existing cached items
     for pid, it in existing_by_pid.items():
         items.append(it)
 
     # Parse newly fetched pages
     for pid, page in fetched_pages.items():
-        item = parse_item(page, page_source_cats.get(pid, set()))
+        item = parse_item(page, page_source_cats.get(pid, set()), year_dates=year_dates)
         if item:
             items.append(item)
 
