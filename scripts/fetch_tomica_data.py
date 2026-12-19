@@ -200,6 +200,7 @@ def parse_item(page, source_cats):
         or "(toyline)" in low_t
         or "(series)" in low_t
         or "(sub-line)" in low_t
+        or re.match(r"^Tomica\s+(19|20)\d{2}$", title)
     ):
         return None
 
